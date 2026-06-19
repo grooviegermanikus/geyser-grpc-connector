@@ -98,7 +98,7 @@ where
     }
 
     if let Some(connect_timeout) = connect_timeout {
-        endpoint = endpoint.timeout(connect_timeout);
+        endpoint = endpoint.connect_timeout(connect_timeout);
     }
 
     if let Some(request_timeout) = request_timeout {
