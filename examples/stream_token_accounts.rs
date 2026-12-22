@@ -271,6 +271,7 @@ pub fn token_accounts() -> SubscribeRequest {
             // spl_token_ids().iter().map(|pubkey| pubkey.to_string()).collect(),
             filters: vec![],
             nonempty_txn_signature: None,
+            ..Default::default()
         },
     );
 
@@ -304,6 +305,7 @@ pub fn token_accounts_finalized() -> SubscribeRequest {
                 .collect(),
             filters: vec![],
             nonempty_txn_signature: None,
+            ..Default::default()
         },
     );
 

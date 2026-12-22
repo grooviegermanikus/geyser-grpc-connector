@@ -114,6 +114,7 @@ fn build_subscription(commitment_level: CommitmentLevel) -> SubscribeRequest {
             include_transactions: Some(true),
             include_accounts: Some(false),
             include_entries: Some(false),
+            ..Default::default()
         },
     );
 

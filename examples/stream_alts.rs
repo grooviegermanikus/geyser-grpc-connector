@@ -92,6 +92,7 @@ fn build_alt_subscription() -> SubscribeRequest {
             owner: vec!["AddressLookupTab1e1111111111111111111111111".to_string()],
             filters: vec![],
             nonempty_txn_signature: None,
+            ..Default::default()
         },
     );
 

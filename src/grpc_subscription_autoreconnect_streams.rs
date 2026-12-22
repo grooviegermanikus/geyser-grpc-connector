@@ -161,7 +161,7 @@ mod tests {
                     timeout_config,
                 )
             ),
-            "grpc_addr http://localhost:1234"
+            "grpc_addr http://localhost:1234 (token? yes, compression none)"
         );
     }
 
@@ -183,7 +183,7 @@ mod tests {
                     timeout_config,
                 )
             ),
-            "grpc_addr http://localhost:1234"
+            "grpc_addr http://localhost:1234 (token? yes, compression none)"
         );
     }
 }

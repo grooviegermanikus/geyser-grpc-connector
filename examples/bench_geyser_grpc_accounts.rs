@@ -421,6 +421,7 @@ pub fn token_accounts() -> SubscribeRequest {
                 .collect(),
             filters: vec![],
             nonempty_txn_signature: None,
+            ..Default::default()
         },
     );
 
@@ -439,6 +440,7 @@ pub fn all_accounts_and_blocksmeta() -> SubscribeRequest {
             owner: vec![],
             filters: vec![],
             nonempty_txn_signature: None,
+            ..Default::default()
         },
     );
 
@@ -471,6 +473,7 @@ pub fn all_accounts() -> SubscribeRequest {
             owner: vec![],
             filters: vec![],
             nonempty_txn_signature: None,
+            ..Default::default()
         },
     );
 

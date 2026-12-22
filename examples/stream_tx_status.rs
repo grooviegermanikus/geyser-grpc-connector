@@ -7,17 +7,15 @@ use log::info;
 use solana_commitment_config::CommitmentConfig;
 use solana_pubkey::Pubkey;
 use solana_signature::Signature;
+use solana_transaction::TransactionError;
 use std::collections::HashMap;
 use std::env;
 use std::str::FromStr;
 use std::time::Duration;
 use tokio::sync::broadcast;
 use tonic::transport::ClientTlsConfig;
-use yellowstone_grpc_proto::convert_from;
-use yellowstone_grpc_proto::convert_to::create_transaction_error;
 use yellowstone_grpc_proto::geyser::subscribe_update::UpdateOneof;
 use yellowstone_grpc_proto::geyser::{SubscribeRequest, SubscribeRequestFilterTransactions};
-use yellowstone_grpc_proto::prelude::TransactionError;
 
 #[derive(Parser, Debug)]
 #[command(author, version, about, long_about = None)]
@@ -81,7 +79,9 @@ pub async fn main() {
                 Some(UpdateOneof::TransactionStatus(msg)) => {
                     let sig = Signature::try_from(msg.signature.as_slice()).unwrap();
 
-                    let tx_err: Option<solana_transaction::TransactionError> = convert_from::create_tx_error(msg.err.as_ref()).unwrap();
+                    let tx_err = msg
+                        .err
+                        .map(|e| bincode::deserialize::<TransactionError>(&e.err).unwrap());
                     let status_text = match tx_err {
                         None => "success".to_string(),
                         Some(tx_err) => format!("error: {:?}", tx_err),
@@ -113,6 +113,7 @@ fn build_tx_status_subscription(_wallet: Pubkey) -> SubscribeRequest {
             account_include: vec![],
             account_exclude: vec![],
             account_required: vec![],
+            ..Default::default()
         },
     );
 

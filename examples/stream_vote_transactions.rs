@@ -123,6 +123,7 @@ pub fn transaction_filter() -> SubscribeRequest {
             account_include: vec![],
             account_exclude: vec![],
             account_required: vec![],
+            ..Default::default()
         },
     );
 

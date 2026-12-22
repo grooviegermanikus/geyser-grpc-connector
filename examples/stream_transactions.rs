@@ -162,6 +162,7 @@ fn filter_transactions_processed() -> SubscribeRequest {
             account_include: vec![],
             account_exclude: vec![],
             account_required: vec![],
+            ..Default::default()
         },
     );
 
@@ -194,6 +195,7 @@ fn filter_transactions_finalized() -> SubscribeRequest {
             account_include: vec![],
             account_exclude: vec![],
             account_required: vec![],
+            ..Default::default()
         },
     );
 

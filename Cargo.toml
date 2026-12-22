@@ -1,6 +1,6 @@
 [package]
 name = "geyser-grpc-connector"
-version = "0.13.1+yellowstone.10.0.0-solana.3.0"
+version = "0.14.0+yellowstone.15.0.0"
 edition = "2021"
 
 description = "Multiplexing and Reconnection on Yellowstone gRPC Geyser client streaming"
@@ -9,8 +9,8 @@ authors = ["GroovieGermanikus <groovie@mango.markets>"]
 repository = "https://github.com/blockworks-foundation/geyser-grpc-connector"
 
 [dependencies]
-yellowstone-grpc-client = { git = "https://github.com/rpcpool/yellowstone-grpc.git", tag = "v10.0.0+solana.3.0.6" }
-yellowstone-grpc-proto = { git = "https://github.com/rpcpool/yellowstone-grpc.git", tag = "v10.0.0+solana.3.0.6" }
+yellowstone-grpc-client = "15.0.0"
+yellowstone-grpc-proto = "14.0.1"
 
 # required
 solana-commitment-config = "3"
@@ -28,11 +28,11 @@ tracing = "0.1.37"
 itertools = "0.10.5"
 
 tokio-stream = "~0.1.17"
-tonic = "~0.14.0"
+# rustls has no crypto provider unless one is enabled here
+tonic = { version = "~0.14.0", features = ["tls-aws-lc"] }
 tonic-build = "~0.14.0"
 tonic-prost = "~0.14.0"
 tonic-prost-build = "~0.14.0"
-tonic-health = "~0.14.0"
 
 [dev-dependencies]
 tracing-subscriber = "0.3.16"
@@ -41,6 +41,7 @@ solana-account-decoder = "~3.0.6"
 solana-signature = "3"
 solana-message = "3"
 solana-transaction = "3"
+solana-transaction-error = { version = "3", features = ["serde"] }
 solana-pubkey = "3"
 solana-hash = "3"
 solana-compute-budget = "3"
@@ -50,7 +51,6 @@ solana-borsh = "3"
 solana-bincode = "3"
 solana-vote = "3"
 solana-vote-interface = "3"
-agave-geyser-plugin-interface = "~2.2.7"
 
 rustls = { version = "0.23", features = ["aws_lc_rs"] }
 bs58 = "0.5.1"

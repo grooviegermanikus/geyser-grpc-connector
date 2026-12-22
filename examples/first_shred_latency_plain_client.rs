@@ -10,7 +10,7 @@ use log::{error, info, warn};
 use std::collections::{HashMap, HashSet};
 use std::env;
 use std::time::Duration;
-use futures::{SinkExt, StreamExt};
+use futures::StreamExt;
 use solana_clock::Slot;
 use tokio::sync::broadcast;
 use tonic::transport::ClientTlsConfig;
@@ -44,10 +44,8 @@ pub async fn main() -> anyhow::Result<()> {
         .tls_config(ClientTlsConfig::new().with_native_roots())?
         .connect()
         .await?;
-    let (mut subscribe_tx, mut stream) = client.subscribe().await?;
-
-    subscribe_tx
-        .send(build_slot_subscription())
+    let (_subscribe_tx, mut stream) = client
+        .subscribe_with_request(Some(build_slot_subscription()))
         .await?;
 
     while let Some(message) = stream.next().await {

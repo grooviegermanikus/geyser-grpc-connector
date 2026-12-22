@@ -25,7 +25,7 @@ pub mod histogram_percentiles;
 mod obfuscate;
 pub mod yellowstone_grpc_util;
 
-pub use yellowstone_grpc_proto::{convert_from, convert_to, geyser as yellowstone_proto};
+pub use yellowstone_grpc_proto::geyser as yellowstone_proto;
 
 pub type AtomicSlot = Arc<AtomicU64>;
 
@@ -139,6 +139,7 @@ impl GeyserFilter {
                 include_transactions: Some(true),
                 include_accounts: Some(false),
                 include_entries: Some(false),
+                ..Default::default()
             },
         );
 
@@ -186,6 +187,7 @@ impl GeyserFilter {
                 owner: vec![],
                 filters: vec![],
                 nonempty_txn_signature: None,
+                ..Default::default()
             },
         );
 

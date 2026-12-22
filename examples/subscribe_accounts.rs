@@ -168,6 +168,7 @@ pub fn token_accounts() -> SubscribeRequest {
                 .collect(),
             filters: vec![],
             nonempty_txn_signature: None,
+            ..Default::default()
         },
     );
 
@@ -186,6 +187,7 @@ pub fn all_accounts_and_blocksmeta() -> SubscribeRequest {
             owner: vec![],
             filters: vec![],
             nonempty_txn_signature: None,
+            ..Default::default()
         },
     );
 
@@ -218,6 +220,7 @@ pub fn all_accounts() -> SubscribeRequest {
             owner: vec![],
             filters: vec![],
             nonempty_txn_signature: None,
+            ..Default::default()
         },
     );
 
@@ -239,6 +242,7 @@ pub fn jito1_account() -> SubscribeRequest {
             owner: vec![],
             filters: vec![],
             nonempty_txn_signature: None,
+            ..Default::default()
         },
     );
 
@@ -261,6 +265,7 @@ pub fn jito2_account() -> SubscribeRequest {
             owner: vec![],
             filters: vec![],
             nonempty_txn_signature: None,
+            ..Default::default()
         },
     );
 
@@ -279,6 +284,7 @@ pub fn broken_subscription() -> SubscribeRequest {
             owner: vec![],
             filters: vec![],
             nonempty_txn_signature: None,
+            ..Default::default()
         },
     );
 
@@ -334,6 +340,7 @@ pub fn drift_subscription() -> SubscribeRequest {
                     })),
                 }],
                 nonempty_txn_signature: None,
+                ..Default::default()
             },
         )]);
         (drift_accounts, HashMap::default())

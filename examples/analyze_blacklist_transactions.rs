@@ -184,6 +184,7 @@ fn filter_transactions() -> SubscribeRequest {
             account_include: vec![],
             account_exclude: vec![],
             account_required: vec![],
+            ..Default::default()
         },
     );
 
@@ -198,6 +199,7 @@ fn filter_transactions() -> SubscribeRequest {
             account_include: account_blacklist.iter().map(|s| s.to_string()).collect(),
             account_exclude: vec![],
             account_required: vec![],
+            ..Default::default()
         },
     );
 
@@ -215,6 +217,7 @@ fn filter_transactions() -> SubscribeRequest {
             account_include: account_phoenix.iter().map(|s| s.to_string()).collect(),
             account_exclude: vec![],
             account_required: vec![],
+            ..Default::default()
         },
     );
 

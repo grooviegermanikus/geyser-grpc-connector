@@ -314,6 +314,7 @@ fn all_accounts() -> SubscribeRequest {
             owner: vec![],
             filters: vec![],
             nonempty_txn_signature: None,
+            ..Default::default()
         },
     );
 

@@ -242,6 +242,7 @@ fn all_slots_and_processed_accounts_together() -> SubscribeRequest {
             account_include: vec![],
             account_exclude: vec![],
             account_required: vec![],
+            ..Default::default()
         },
     )]);
 
@@ -282,6 +283,7 @@ fn accounts_at_level(commitment_level: CommitmentLevel) -> SubscribeRequest {
             owner: vec![RAYDIUM_AMM_PUBKEY.to_string()],
             filters: vec![],
             nonempty_txn_signature: None,
+            ..Default::default()
         },
     );
 
@@ -298,11 +300,11 @@ fn accounts_at_level(commitment_level: CommitmentLevel) -> SubscribeRequest {
 #[test]
 fn parse_output() {
     let data = "283360248,000000000,C,1723558000558";
-    let mut rdr = ReaderBuilder::new()
+    let mut rdr = csv::ReaderBuilder::new()
         .has_headers(false)
         .from_reader(data.as_bytes());
 
-    let all_records = rdr.records().collect_vec();
+    let all_records = rdr.records().collect::<Vec<_>>();
     assert_eq!(1, all_records.len());
     let record = all_records[0].as_ref().unwrap();
 

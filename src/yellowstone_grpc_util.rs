@@ -3,11 +3,8 @@ use tonic::codec::CompressionEncoding;
 
 use tonic::metadata::errors::InvalidMetadataValue;
 use tonic::metadata::AsciiMetadataValue;
-use tonic::service::Interceptor;
 use tonic::transport::ClientTlsConfig;
-use tonic_health::pb::health_client::HealthClient;
-use yellowstone_grpc_client::{GeyserGrpcBuilderResult, GeyserGrpcClient, InterceptorXToken};
-use yellowstone_grpc_proto::geyser::geyser_client::GeyserClient;
+use yellowstone_grpc_client::{GeyserGrpcBuilderResult, GeyserGrpcClient};
 use yellowstone_grpc_proto::geyser::SubscribeRequest;
 use yellowstone_grpc_proto::prost::bytes::Bytes;
 
@@ -18,7 +15,7 @@ pub async fn connect_with_timeout<E, T>(
     connect_timeout: Option<Duration>,
     request_timeout: Option<Duration>,
     compression: Option<CompressionEncoding>,
-) -> GeyserGrpcBuilderResult<GeyserGrpcClient<impl Interceptor>>
+) -> GeyserGrpcBuilderResult<GeyserGrpcClient>
 where
     E: Into<Bytes>,
     T: TryInto<AsciiMetadataValue, Error = InvalidMetadataValue>,
@@ -80,52 +77,36 @@ pub async fn connect_with_timeout_with_buffers<E, T>(
     request_timeout: Option<Duration>,
     buffer_config: GeyserGrpcClientBufferConfig,
     compression: Option<CompressionEncoding>,
-) -> GeyserGrpcBuilderResult<GeyserGrpcClient<impl Interceptor>>
+) -> GeyserGrpcBuilderResult<GeyserGrpcClient>
 where
     E: Into<Bytes>,
     T: TryInto<AsciiMetadataValue, Error = InvalidMetadataValue>,
 {
     // see https://github.com/blockworks-foundation/geyser-grpc-connector/issues/10
-    let mut endpoint = tonic::transport::Endpoint::from_shared(endpoint)?
+    let mut builder = GeyserGrpcClient::build_from_shared(endpoint)?
+        .x_token(x_token)?
         .tcp_nodelay(true)
         .http2_adaptive_window(true)
         .buffer_size(buffer_config.buffer_size)
         .initial_connection_window_size(buffer_config.conn_window)
-        .initial_stream_window_size(buffer_config.stream_window);
+        .initial_stream_window_size(buffer_config.stream_window)
+        .max_decoding_message_size(usize::MAX);
 
     if let Some(tls_config) = tls_config {
-        endpoint = endpoint.tls_config(tls_config)?;
+        builder = builder.tls_config(tls_config)?;
     }
 
     if let Some(connect_timeout) = connect_timeout {
-        endpoint = endpoint.connect_timeout(connect_timeout);
+        builder = builder.connect_timeout(connect_timeout);
     }
 
     if let Some(request_timeout) = request_timeout {
-        endpoint = endpoint.timeout(request_timeout);
+        builder = builder.timeout(request_timeout);
     }
 
-    let x_token: Option<AsciiMetadataValue> = match x_token {
-        Some(x_token) => Some(x_token.try_into()?),
-        None => None,
-    };
-    let interceptor = InterceptorXToken {
-        x_token,
-        x_request_snapshot: false,
-    };
+    if let Some(compression) = compression {
+        builder = builder.accept_compressed(compression);
+    }
 
-    let channel = endpoint.connect_lazy();
-
-    let health_client = HealthClient::with_interceptor(channel.clone(), interceptor.clone());
-
-    let geyser_client = GeyserClient::with_interceptor(channel.clone(), interceptor.clone())
-        .max_decoding_message_size(usize::MAX);
-    let geyser_client = if let Some(compression_encoding) = compression {
-        geyser_client.accept_compressed(compression_encoding)
-    } else {
-        geyser_client
-    };
-
-    let client = GeyserGrpcClient::new(health_client, geyser_client);
-    Ok(client)
+    builder.connect_lazy()
 }

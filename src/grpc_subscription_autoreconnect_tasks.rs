@@ -3,7 +3,7 @@ use std::fmt::Display;
 use std::future::Future;
 use std::time::Duration;
 
-use futures::{Sink, SinkExt, Stream, StreamExt};
+use futures::{SinkExt, Stream, StreamExt};
 use log::{debug, error, info, log, trace, warn, Level};
 use tokio::select;
 use tokio::sync::broadcast;
@@ -12,9 +12,10 @@ use tokio::sync::mpsc;
 use tokio::sync::mpsc::error::SendTimeoutError;
 use tokio::task::JoinHandle;
 use tokio::time::{sleep, timeout, Instant};
-use yellowstone_grpc_client::{GeyserGrpcBuilderError, GeyserGrpcClient, GeyserGrpcClientError};
+use yellowstone_grpc_client::{
+    GeyserGrpcBuilderError, GeyserGrpcClient, GeyserGrpcClientError, SubscribeRequestSink,
+};
 use yellowstone_grpc_proto::geyser::{SubscribeRequest, SubscribeUpdate};
-use yellowstone_grpc_proto::tonic::service::Interceptor;
 use yellowstone_grpc_proto::tonic::Status;
 
 use crate::yellowstone_grpc_util::{
@@ -22,15 +23,11 @@ use crate::yellowstone_grpc_util::{
 };
 use crate::{Attempt, GrpcSourceConfig, Message};
 
-enum ConnectionState<
-    S: Stream<Item = Result<SubscribeUpdate, Status>>,
-    F: Interceptor,
-    R: Sink<SubscribeRequest, Error = futures::channel::mpsc::SendError>,
-> {
+enum ConnectionState<S: Stream<Item = Result<SubscribeUpdate, Status>>> {
     NotConnected(Attempt),
     // connected but not subscribed
-    Connecting(Attempt, GeyserGrpcClient<F>),
-    Ready(S, R),
+    Connecting(Attempt, GeyserGrpcClient),
+    Ready(S, SubscribeRequestSink),
     // error states
     RecoverableConnectionError(Attempt),
     // non-recoverable error
@@ -544,7 +541,7 @@ mod tests {
                     timeout_config,
                 )
             ),
-            "grpc_addr http://localhost:1234"
+            "grpc_addr http://localhost:1234 (token? yes, compression none)"
         );
     }
 
@@ -566,7 +563,7 @@ mod tests {
                     timeout_config,
                 )
             ),
-            "grpc_addr http://localhost:1234"
+            "grpc_addr http://localhost:1234 (token? yes, compression none)"
         );
     }
 }

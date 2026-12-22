@@ -96,6 +96,7 @@ fn jupyter_and_dflow_trades() -> SubscribeRequest {
             ],
             account_exclude: vec![],
             account_required: vec![],
+            ..Default::default()
         },
     );
 
